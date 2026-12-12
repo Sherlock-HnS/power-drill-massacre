@@ -5,6 +5,7 @@ pk_pills.packStart("Power Drill","Power Drill","icon/pill_powerdrill.png")
 pk_pills.register("pill_powerdrill",{
 
     printName="Power Drill Massacre",
+    hnsHitbox = {}, -- Hitbox API: caixa = hull da pill (tiros redirecionados)
 	
     model="models/driller/puppet_combo/drillerv2.mdl",
 	
