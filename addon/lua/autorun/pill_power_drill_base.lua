@@ -1,15 +1,26 @@
-hook.Add( "PreDrawHalos", "akamantohunting", function()
-	local red = Color(255,0,0)
+local RED = Color(255, 0, 0)
+local haloTargets, haloNext = {}, 0
 
-	if ( LocalPlayer():GetNWBool('AMwallhaks') == true ) then
-		local plyrs = {}
-		plyrs = ents.FindByClass("player*")
-		for i,plr in ipairs(plyrs) do
-    		if plr == LocalPlayer() then table.remove(plyrs, i) end
-		end	 
-		halo.Add(plyrs, red, 5, 5, 50, true, true )
-	end
-end )
+-- desempenho: antes montava a lista (FindByClass + table.remove dentro do ipairs, que pulava
+-- jogadores) e um Color novo todo quadro; agora a lista é refeita 4x/s e só com o wallhack ativo.
+hook.Add("PreDrawHalos", "akamantohunting", function()
+    local lp = LocalPlayer()
+    if not IsValid(lp) or lp:GetNWBool("AMwallhaks", false) ~= true then
+        if haloTargets[1] then haloTargets = {} end
+        return
+    end
+
+    local now = RealTime()
+    if now >= haloNext then
+        haloNext = now + 0.25
+        haloTargets = {}
+        for _, plr in ipairs(player.GetAll()) do
+            if plr ~= lp then haloTargets[#haloTargets + 1] = plr end
+        end
+    end
+
+    if haloTargets[1] then halo.Add(haloTargets, RED, 5, 5, 50, true, true) end
+end)
 
 
 if !pcall(require,"pk_pills") then
